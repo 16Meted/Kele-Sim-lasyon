@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Pulse Arena</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#111c2e; --panel2:#17243a; --line:#2a3b56; --text:#eef5ff; --muted:#9aabc3; --accent:#63e6be; --accent2:#69b8ff; --danger:#ff6b7d; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% -10%, #1a3150 0, var(--bg) 48%); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; }
+    button,input { font:inherit; }
+    .shell { width:min(1040px,100%); margin:0 auto; padding:22px 16px 36px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+    .brand { font-weight:900; letter-spacing:1.5px; font-size:clamp(22px,4vw,31px); }
+    .brand span { color:var(--accent); }
+    .tag { color:var(--muted); font-size:12px; border:1px solid var(--line); border-radius:99px; padding:6px 10px; }
+    .panel { background:linear-gradient(145deg,rgba(23,36,58,.97),rgba(14,24,40,.97)); border:1px solid var(--line); border-radius:18px; padding:clamp(17px,3vw,26px); box-shadow:0 18px 50px #0005; }
+    .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+    h1 { margin:0 0 8px; font-size:clamp(25px,5vw,38px); }
+    h2 { margin:0 0 12px; font-size:18px; }
+    p { color:var(--muted); line-height:1.55; margin:8px 0; }
+    .sub { color:var(--muted); max-width:650px; }
+    label { display:block; color:#c8d5e8; font-size:13px; margin:12px 0 6px; }
+    input { width:100%; border:1px solid var(--line); background:#0a1424; color:var(--text); border-radius:10px; padding:12px 13px; outline:none; }
+    input:focus { border-color:var(--accent2); box-shadow:0 0 0 3px #69b8ff22; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:11px; padding:12px 15px; color:#07151a; background:var(--accent); font-weight:800; cursor:pointer; min-height:44px; }
+    .btn:hover { filter:brightness(1.06); }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .btn.secondary { color:var(--text); background:#263852; border:1px solid #3a506e; }
+    .btn.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+    .full { width:100%; margin-top:12px; }
+    .hint { font-size:12px; color:var(--muted); }
+    .status { margin-top:14px; font-size:13px; color:var(--accent2); min-height:20px; }
+    .setup { border:1px solid #725b2b; background:#4a381c44; color:#ffe5a3; padding:12px; border-radius:12px; font-size:13px; line-height:1.5; margin-top:15px; }
+    .hidden { display:none !important; }
+    #roomScreen { display:none; }
+    .room-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+    .room-code { display:flex; align-items:center; gap:10px; background:#0a1424; border:1px dashed #58708e; padding:9px 12px; border-radius:12px; }
+    .room-code strong { letter-spacing:3px; font-size:20px; color:var(--accent); }
+    .stats { display:flex; gap:8px; flex-wrap:wrap; }
+    .pill { background:#0a1424; border:1px solid var(--line); border-radius:99px; padding:7px 10px; color:#c6d3e6; font-size:12px; }
+    .game-wrap { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#081321; }
+    canvas { display:block; width:100%; height:auto; aspect-ratio: 920 / 620; touch-action:none; }
+    .game-bottom { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:13px; }
+    .controls-note { font-size:12px; color:var(--muted); line-height:1.5; }
+    .mobile-controls { display:flex; align-items:center; gap:12px; margin-top:14px; flex-wrap:wrap; }
+    .dpad { display:grid; grid-template-columns:44px 44px 44px; grid-template-rows:42px 42px 42px; gap:4px; }
+    .pad { padding:0; border-radius:10px; min-height:0; background:#263852; color:white; border:1px solid #3b5474; font-weight:800; touch-action:none; }
+    .pad.up { grid-column:2; grid-row:1; } .pad.left { grid-column:1; grid-row:2; } .pad.down { grid-column:2; grid-row:2; } .pad.right { grid-column:3; grid-row:2; }
+    .fire { min-width:118px; min-height:80px; border-radius:16px; color:#07151a; font-weight:900; background:linear-gradient(145deg,#72f0ca,#4bc2aa); border:0; touch-action:none; }
+    .players { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 13px; }
+    .player-chip { border:1px solid var(--line); background:#0a1424; color:#dce9fb; border-radius:9px; padding:7px 9px; font-size:12px; }
+    .player-chip.me { border-color:#63e6be; }
+    .footer-note { font-size:11px; color:#8295af; margin-top:16px; }
+    @media (max-width:650px) { .shell { padding:15px 11px 25px; } .menu-grid { grid-template-columns:1fr; } header { margin-bottom:14px; } .tag { font-size:10px; } .game-bottom { align-items:flex-start; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">PULSE<span>ARENA</span></div>
+      <div class="tag">ÇEVRİM İÇİ · EN FAZLA 5 OYUNCU</div>
+    </header>
+
+    <section id="menuScreen" class="panel">
+      <h1>Arkadaşlarınla arenaya gir.</h1>
+      <p class="sub">Küçük bir haritada arkadaşlarınla karşılaş. Basit nişangâh, can sistemi ve enerji atışları. Oda kodunu paylaşman yeterli.</p>
+      <label for="playerName">Oyuncu adın</label>
+      <input id="playerName" maxlength="14" placeholder="Örn. Oyuncu123" autocomplete="nickname" />
+      <div class="menu-grid">
+        <div class="panel">
+          <h2>Oda oluştur</h2>
+          <p>Yeni bir grup kodu oluştur ve arkadaşlarına gönder.</p>
+          <button id="createBtn" class="btn full" disabled>＋ Oda oluştur</button>
+        </div>
+        <div class="panel">
+          <h2>Odaya katıl</h2>
+          <p>Arkadaşının verdiği 6 haneli kodu yaz.</p>
+          <label for="joinCode">Grup kodu</label>
+          <input id="joinCode" maxlength="6" placeholder="ABC123" autocapitalize="characters" />
+          <button id="joinBtn" class="btn secondary full" disabled>Odaya katıl</button>
+        </div>
+      </div>
+      <div id="status" class="status">Bağlantı hazırlanıyor…</div>
+      <div id="setupNote" class="setup">Firebase bağlantısı henüz ayarlanmamış. Aşağıdaki kodun içindeki <b>firebaseConfig</b> alanına kendi Firebase Web uygulama bilgilerini eklemen gerekiyor. Kurulum adımları dosyanın altında yazıyor.</div>
+    </section>
+
+    <section id="roomScreen" class="panel">
+      <div class="room-head">
+        <div>
+          <h2>Oda hazır</h2>
+          <div class="hint">Arkadaşlarına bu kodu gönder:</div>
+        </div>
+        <div class="room-code"><strong id="roomCodeText">------</strong><button id="copyCodeBtn" class="btn secondary">Kopyala</button></div>
+      </div>
+      <div class="stats">
+        <span id="playerCount" class="pill">Oyuncu: 1/5</span>
+        <span class="pill">Harita: Mini Arena</span>
+        <span class="pill">Mod: Serbest oyun</span>
+      </div>
+      <div id="playersList" class="players"></div>
+      <div class="game-wrap"><canvas id="game" width="920" height="620" aria-label="Mini Arena oyun alanı"></canvas></div>
+      <div class="game-bottom">
+        <div class="stats">
+          <span id="hpPill" class="pill">Can: 100</span>
+          <span id="scorePill" class="pill">Skor: 0</span>
+          <span class="pill">Enerji atışı</span>
+        </div>
+        <button id="leaveBtn" class="btn ghost">Odadan ayrıl</button>
+      </div>
+      <div class="mobile-controls">
+        <div class="dpad" aria-label="Hareket kontrolleri">
+          <button class="pad up" data-key="w">▲</button>
+          <button class="pad left" data-key="a">◀</button>
+          <button class="pad down" data-key="s">▼</button>
+          <button class="pad right" data-key="d">▶</button>
+        </div>
+        <button id="fireBtn" class="fire">ATEŞ ET</button>
+        <button id="shakeBtn" class="btn secondary">Telefon sallama: kapalı</button>
+      </div>
+      <div class="controls-note">Bilgisayar: <b>W A S D</b> ile hareket, fareyle nişan al ve tıkla. Telefon: ekranda parmağınla nişan al, yön tuşlarıyla hareket et; sallayarak ateş etmek için yukarıdaki düğmeye bir kez dokun.</div>
+      <div id="gameStatus" class="status">Arkadaşların katıldıkça burada görünecekler.</div>
+    </section>
+    <div class="footer-note">Bu oyun kurgusal, çizgi tarzı enerji atışları kullanır. En iyi deneyim için telefonlarda HTTPS üzerinden aç.</div>
+  </main>
+
+  <!-- Firebase CDN: tek HTML dosyasında kolay kurulum için compat sürümü -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js"></script>
+  <script>
+    // 1) Firebase Console > Project settings > Your apps > Web app bölümünden bu alanı doldur.
+    // 2) Realtime Database URL'sini kendi projenin gerçek adresiyle değiştir.
+    const firebaseConfig = {
+      apiKey: "AIzaSyAh9jWFLNlp49j7RsN_Y6kQbN5VLBJx1Bs",
+      authDomain: "baba-2b914.firebaseapp.com",
+      // Realtime Database oluşturunca Firebase'in verdiği URL'yi buraya yapıştır.
+      databaseURL: "https://baba-2b914-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "baba-2b914",
+      storageBucket: "baba-2b914.firebasestorage.app",
+      messagingSenderId: "385654476144",
+      appId: "1:385654476144:web:4da866117d5743f27393b5",
+      measurementId: "G-1Y0EEY3K2C"
+    };
+
+    const W = 920, H = 620, MAX_PLAYERS = 5;
+    const walls = [
+      {x:250,y:128,w:145,h:44}, {x:525,y:128,w:145,h:44},
+      {x:250,y:448,w:145,h:44}, {x:525,y:448,w:145,h:44},
+      {x:435,y:238,w:50,h:144}, {x:105,y:286,w:118,h:42},
+      {x:697,y:286,w:118,h:42}
+    ];
+    const spawnPoints = [
+      {x:95,y:90},{x:825,y:90},{x:95,y:530},{x:825,y:530},{x:460,y:85}
+    ];
+    const $ = id => document.getElementById(id);
+    const menuScreen = $('menuScreen'), roomScreen = $('roomScreen');
+    const statusEl = $('status'), gameStatus = $('gameStatus');
+    const canvas = $('game'), ctx = canvas.getContext('2d');
+    let auth = null, db = null, uid = null, roomCode = null, roomRef = null;
+    let playersRef = null, shotsRef = null, players = {}, me = null;
+    let roomListener = null, shotsListener = null, gameLoop = null, lastSend = 0;
+    let lastShot = 0, shakeEnabled = false, lastShake = 0;
+    let pointer = {x:650,y:310}, keys = Object.create(null), beams = [];
+    let connected = false;
+
+    const configReady = firebaseConfig.apiKey !== 'FIREBASE_API_KEY' &&
+      firebaseConfig.projectId !== 'YOUR_PROJECT_ID' &&
+      firebaseConfig.databaseURL.indexOf('YOUR_DATABASE_NAME') === -1;
+
+    function setStatus(message, isError=false) {
+      statusEl.textContent = message;
+      statusEl.style.color = isError ? 'var(--danger)' : 'var(--accent2)';
+    }
+    function playerName() {
+      return ($('playerName').value.trim() || 'Oyuncu').slice(0,14);
+    }
+    function randomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i=0;i<6;i++) out += chars[Math.floor(Math.random()*chars.length)];
+      return out;
+    }
+    function spawnFor(id) {
+      let n = 0;
+      for (let i=0;i<id.length;i++) n = (n*31 + id.charCodeAt(i)) >>> 0;
+      const p = spawnPoints[n % spawnPoints.length];
+      return {x:p.x,y:p.y};
+    }
+    function freshPlayer(name) {
+      const s = spawnFor(uid || 'guest');
+      return {name, x:s.x, y:s.y, angle:0, hp:100, score:0, updatedAt:Date.now()};
+    }
+
+    if (configReady && window.firebase) {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.database();
+        auth.signInAnonymously().catch(err => setStatus('Firebase giriş hatası: ' + err.message, true));
+        auth.onAuthStateChanged(user => {
+          if (!user) return;
+          uid = user.uid; connected = true;
+          $('createBtn').disabled = false;
+          $('joinBtn').disabled = false;
+          $('setupNote').classList.add('hidden');
+          setStatus('Bağlantı hazır. Oda oluşturabilir veya koda katılabilirsin.');
+        });
+      } catch (err) { setStatus('Firebase başlatılamadı: ' + err.message, true); }
+    } else {
+      setStatus('Önce Firebase ayarlarını eklemelisin.', true);
+    }
+
+    async function createRoom() {
+      if (!connected) return;
+      $('createBtn').disabled = true;
+      try {
+        let created = false, code = '';
+        for (let i=0;i<12 && !created;i++) {
+          code = randomCode();
+          const ref = db.ref('rooms/' + code);
+          const result = await ref.transaction(current => {
+            if (current && current.players && Object.keys(current.players).length > 0) return;
+            return {createdAt:Date.now(), host:uid, players:{}};
+          }, undefined, false);
+          created = result.committed;
+        }
+        if (!created) throw new Error('Şu anda oda kodu üretilemedi. Tekrar dene.');
+        await enterRoom(code);
+      } catch (err) { setStatus(err.message, true); }
+      finally { $('createBtn').disabled = false; }
+    }
+
+    async function joinRoomFromInput() {
+      if (!connected) return;
+      const code = $('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if (code.length !== 6) { setStatus('6 karakterli oda kodunu yaz.', true); return; }
+      $('joinBtn').disabled = true;
+      try { await enterRoom(code); }
+      catch (err) { setStatus(err.message, true); }
+      finally { $('joinBtn').disabled = false; }
+    }
+
+    async function enterRoom(code) {
+      const ref = db.ref('rooms/' + code);
+      const roomSnap = await ref.get();
+      if (!roomSnap.exists()) throw new Error('Bu kodla bir oda bulunamadı.');
+      const pRef = ref.child('players');
+      const initial = freshPlayer(playerName());
+      const result = await pRef.transaction(current => {
+        const list = current || {};
+        const now = Date.now();
+        Object.keys(list).forEach(id => {
+          if (!list[id] || now - (list[id].updatedAt || 0) > 30000) delete list[id];
+        });
+        if (list[uid]) { list[uid] = {...list[uid], name:playerName(), updatedAt:now}; return list; }
+        if (Object.keys(list).length >= MAX_PLAYERS) return;
+        list[uid] = {...initial, updatedAt:now};
+        return list;
+      }, undefined, false);
+      if (!result.committed) throw new Error('Oda dolu. En fazla 5 kişi katılabilir.');
+
+      roomCode = code; roomRef = ref; playersRef = pRef; shotsRef = ref.child('shots');
+      me = {...(result.snapshot.val()[uid] || initial)};
+      await playersRef.child(uid).onDisconnect().remove();
+      roomListener = snapshot => {
+        const value = snapshot.val();
+        if (!value) { gameStatus.textContent = 'Oda kapatıldı.'; return; }
+        players = value;
+        if (!players[uid] && roomCode) {
+          gameStatus.textContent = 'Bağlantın kesildi veya odadan çıkarıldın.';
+          return;
+        }
+        renderPlayerList();
+      };
+      playersRef.on('value', roomListener);
+      shotsListener = snap => {
+        const shot = snap.val();
+        if (shot && shot.by !== uid && Date.now() - (shot.at || 0) < 2200) {
+          beams.push({x1:shot.x1,y1:shot.y1,x2:shot.x2,y2:shot.y2,until:performance.now()+180});
+        }
+      };
+      shotsRef.limitToLast(30).on('child_added', shotsListener);
+      $('roomCodeText').textContent = code;
+      menuScreen.classList.add('hidden'); roomScreen.style.display = 'block';
+      $('gameStatus').textContent = 'Oyun başladı. Arkadaşların aynı kodla katılabilir.';
+      if (!gameLoop) gameLoop = requestAnimationFrame(tick);
+    }
+
+    function renderPlayerList() {
+      const entries = Object.entries(players || {}).filter(([id,p]) => p && Date.now()-(p.updatedAt||0) < 30000);
+      $('playerCount').textContent = 'Oyuncu: ' + entries.length + '/' + MAX_PLAYERS;
+      $('playersList').innerHTML = '';
+      entries.forEach(([id,p]) => {
+        const chip = document.createElement('span');
+        chip.className = 'player-chip' + (id === uid ? ' me' : '');
+        chip.textContent = (p.name || 'Oyuncu') + (id === uid ? ' (sen)' : '');
+        $('playersList').appendChild(chip);
+      });
+      if (entries.length >= MAX_PLAYERS) gameStatus.textContent = 'Oda dolu: 5/5 oyuncu.';
+      else gameStatus.textContent = 'Arkadaşların aynı kodla katılabilir · ' + entries.length + '/5 oyuncu.';
+    }
+
+    async function leaveRoom() {
+      if (gameLoop) cancelAnimationFrame(gameLoop);
+      gameLoop = null;
+      const oldRoomRef = roomRef, oldPlayersRef = playersRef, oldShotsRef = shotsRef;
+      if (oldPlayersRef && roomListener) oldPlayersRef.off('value', roomListener);
+      if (oldShotsRef && shotsListener) oldShotsRef.off('child_added', shotsListener);
+      if (oldPlayersRef && uid) {
+        await oldPlayersRef.child(uid).onDisconnect().cancel().catch(()=>{});
+        await oldPlayersRef.child(uid).remove().catch(()=>{});
+      }
+      if (oldRoomRef) {
+        const snap = await oldRoomRef.child('players').get().catch(()=>null);
+        const remaining = snap && snap.val() ? snap.val() : {};
+        const activeIds = Object.keys(remaining).filter(id => Date.now()-(remaining[id].updatedAt||0) < 30000);
+        if (!activeIds.length) {
+          await oldRoomRef.remove().catch(()=>{});
+        } else {
+          const hostSnap = await oldRoomRef.child('host').get().catch(()=>null);
+          if (hostSnap && hostSnap.val() === uid) await oldRoomRef.child('host').set(activeIds[0]).catch(()=>{});
+        }
+      }
+      roomCode = null; roomRef = null; playersRef = null; shotsRef = null;
+      players = {}; me = null; roomListener = null; shotsListener = null; beams = [];
+      roomScreen.style.display = 'none'; menuScreen.classList.remove('hidden');
+      setStatus('Odadan ayrıldın. Yeni oda oluşturabilir veya başka koda katılabilirsin.');
+    }
+
+    function rectCircleCollide(x,y,r,rect) {
+      const nx = Math.max(rect.x, Math.min(x, rect.x+rect.w));
+      const ny = Math.max(rect.y, Math.min(y, rect.y+rect.h));
+      const dx = x-nx, dy = y-ny;
+      return dx*dx+dy*dy < r*r;
+    }
+    function blocked(x,y) {
+      if (x < 24 || x > W-24 || y < 24 || y > H-24) return true;
+      return walls.some(w => rectCircleCollide(x,y,15,w));
+    }
+    function update(dt) {
+      if (!me || !roomCode) return;
+      let dx = 0, dy = 0;
+      if (keys.w || keys.arrowup) dy -= 1;
+      if (keys.s || keys.arrowdown) dy += 1;
+      if (keys.a || keys.arrowleft) dx -= 1;
+      if (keys.d || keys.arrowright) dx += 1;
+      const len = Math.hypot(dx,dy) || 1;
+      dx = dx/len * 190 * dt; dy = dy/len * 190 * dt;
+      if (!blocked(me.x+dx, me.y)) me.x += dx;
+      if (!blocked(me.x, me.y+dy)) me.y += dy;
+      me.angle = Math.atan2(pointer.y-me.y, pointer.x-me.x);
+      me.updatedAt = Date.now();
+      $('hpPill').textContent = 'Can: ' + Math.max(0,Math.round(me.hp));
+      $('scorePill').textContent = 'Skor: ' + (me.score || 0);
+      const now = performance.now();
+      if (now-lastSend > 110 && playersRef) {
+        lastSend = now;
+        playersRef.child(uid).update({x:me.x,y:me.y,angle:me.angle,hp:me.hp,score:me.score||0,updatedAt:Date.now()}).catch(()=>{});
+      }
+    }
+
+    function drawArena() {
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = '#102237'; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle = '#1c3850'; ctx.lineWidth = 1;
+      for (let x=20;x<W;x+=40) { ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,H-20);ctx.stroke(); }
+      for (let y=20;y<H;y+=40) { ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(W-20,y);ctx.stroke(); }
+      ctx.strokeStyle='#5b7690'; ctx.lineWidth=5; ctx.strokeRect(20,20,W-40,H-40);
+      walls.forEach(w => {
+        ctx.fillStyle='#29445d'; ctx.fillRect(w.x,w.y,w.w,w.h);
+        ctx.strokeStyle='#55748e'; ctx.lineWidth=2; ctx.strokeRect(w.x,w.y,w.w,w.h);
+        ctx.fillStyle='#35536d'; ctx.fillRect(w.x+6,w.y+6,w.w-12,5);
+      });
+      // Arena centre marker
+      ctx.strokeStyle='#2f5871'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(W/2,H/2,34,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='#24455e'; ctx.beginPath(); ctx.arc(W/2,H/2,5,0,Math.PI*2); ctx.fill();
+    }
+
+    function drawPlayer(id,p) {
+      if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') return;
+      const self = id === uid;
+      const palette = ['#63e6be','#69b8ff','#ffd166','#ff8fab','#c4a1ff'];
+      const ids = Object.keys(players || {}).sort();
+      const color = palette[Math.max(0,ids.indexOf(id)) % palette.length];
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.angle || 0);
+      ctx.strokeStyle=self?'#caffef':'#d6e8ff'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(4,0); ctx.lineTo(34,0); ctx.stroke();
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(0,0,14,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=self?'#ffffff':'#9cb6d0'; ctx.lineWidth=2; ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle='#eaf3ff'; ctx.font='12px system-ui'; ctx.textAlign='center';
+      ctx.fillText((p.name || 'Oyuncu').slice(0,14),p.x,p.y-23);
+      ctx.fillStyle='#24354b'; ctx.fillRect(p.x-17,p.y+19,34,5);
+      ctx.fillStyle=(p.hp||0)>50?'#63e6be':'#ff6b7d'; ctx.fillRect(p.x-17,p.y+19,34*Math.max(0,Math.min(100,p.hp||0))/100,5);
+      if (self) { ctx.strokeStyle='#63e6be66'; ctx.lineWidth=2; ctx.beginPath();ctx.arc(p.x,p.y,21,0,Math.PI*2);ctx.stroke(); }
+    }
+
+    function drawCrosshair() {
+      ctx.save(); ctx.translate(pointer.x,pointer.y);
+      ctx.strokeStyle='#ecfff9'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(-10,0);ctx.lineTo(-3,0);ctx.moveTo(3,0);ctx.lineTo(10,0);
+      ctx.moveTo(0,-10);ctx.lineTo(0,-3);ctx.moveTo(0,3);ctx.lineTo(0,10);ctx.stroke();
+      ctx.restore();
+    }
+
+    function render() {
+      drawArena();
+      const entries = Object.entries(players || {});
+      entries.forEach(([id,p]) => drawPlayer(id, id === uid && me ? me : p));
+      const now = performance.now();
+      beams = beams.filter(b => b.until > now);
+      beams.forEach(b => {
+        ctx.save(); ctx.globalAlpha = Math.max(.15,(b.until-now)/180);
+        ctx.strokeStyle='#73f5d2'; ctx.lineWidth=4; ctx.shadowColor='#63e6be';ctx.shadowBlur=12;
+        ctx.beginPath();ctx.moveTo(b.x1,b.y1);ctx.lineTo(b.x2,b.y2);ctx.stroke();ctx.restore();
+      });
+      drawCrosshair();
+      ctx.fillStyle='#b8cbe0';ctx.font='12px system-ui';ctx.textAlign='left';ctx.fillText('MINI ARENA',32,44);
+    }
+
+    function distanceToSegment(px,py,x1,y1,x2,y2) {
+      const vx=x2-x1,vy=y2-y1,wx=px-x1,wy=py-y1;
+      const c1=wx*vx+wy*vy;
+      if(c1<=0) return Math.hypot(px-x1,py-y1);
+      const c2=vx*vx+vy*vy;
+      if(c2<=c1) return Math.hypot(px-x2,py-y2);
+      const t=c1/c2, bx=x1+t*vx, by=y1+t*vy;
+      return Math.hypot(px-bx,py-by);
+    }
+
+    async function shoot() {
+      if (!me || !roomRef) return;
+      const now = Date.now();
+      if (now-lastShot < 280) return;
+      lastShot = now;
+      const angle = Math.atan2(pointer.y-me.y,pointer.x-me.x);
+      const range = 490;
+      const x2 = me.x+Math.cos(angle)*range, y2 = me.y+Math.sin(angle)*range;
+      let hit = null, nearest = range;
+      Object.entries(players || {}).forEach(([id,p]) => {
+        if(id===uid || !p) return;
+        const d=distanceToSegment(p.x,p.y,me.x,me.y,x2,y2);
+        const along=Math.hypot(p.x-me.x,p.y-me.y);
+        if(d<20 && along<nearest) { nearest=along; hit=id; }
+      });
+      const endX = hit && players[hit] ? players[hit].x : x2;
+      const endY = hit && players[hit] ? players[hit].y : y2;
+      beams.push({x1:me.x,y1:me.y,x2:endX,y2:endY,until:performance.now()+180});
+      if (navigator.vibrate) navigator.vibrate(24);
+      if (shotsRef) {
+        const s=shotsRef.push();
+        s.set({by:uid,x1:me.x,y1:me.y,x2:endX,y2:endY,at:Date.now()}).then(()=>setTimeout(()=>s.remove().catch(()=>{}),1800)).catch(()=>{});
+      }
+      if (hit) {
+        const targetRef=playersRef.child(hit);
+        const hpBefore=Number(players[hit] && players[hit].hp || 100);
+        const result=await targetRef.transaction(current => {
+          if(!current) return;
+          const hp=(typeof current.hp==='number'?current.hp:100)-34;
+          if(hp<=0) {
+            const newSpawn=spawnFor(hit + Date.now());
+            return {...current,x:newSpawn.x,y:newSpawn.y,hp:100,updatedAt:Date.now()};
+          }
+          return {...current,hp,updatedAt:Date.now()};
+        },undefined,false).catch(()=>null);
+        if(result && result.committed && hpBefore<=34) {
+          me.score=(me.score||0)+1;
+          playersRef.child(uid).update({score:me.score,updatedAt:Date.now()}).catch(()=>{});
+        }
+      }
+    }
+
+    function tick(t) {
+      if (!roomCode) { gameLoop=null; return; }
+      const dt=Math.min(.04,Math.max(.001,(t-(tick.last||t))/1000)); tick.last=t;
+      update(dt); render();
+      gameLoop=requestAnimationFrame(tick);
+    }
+
+    function canvasPoint(e) {
+      const r=canvas.getBoundingClientRect();
+      pointer.x=Math.max(0,Math.min(W,(e.clientX-r.left)*W/r.width));
+      pointer.y=Math.max(0,Math.min(H,(e.clientY-r.top)*H/r.height));
+    }
+    canvas.addEventListener('pointermove',canvasPoint);
+    canvas.addEventListener('pointerdown',e=>{ canvasPoint(e); if(e.pointerType==='mouse') shoot(); });
+    window.addEventListener('keydown',e=>{
+      const k=e.key.toLowerCase();
+      if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+      keys[k]=true; if(k===' ') shoot();
+    });
+    window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+    document.querySelectorAll('[data-key]').forEach(btn=>{
+      const k=btn.dataset.key;
+      const down=e=>{e.preventDefault();keys[k]=true;};
+      const up=e=>{e.preventDefault();keys[k]=false;};
+      btn.addEventListener('pointerdown',down); btn.addEventListener('pointerup',up);
+      btn.addEventListener('pointerleave',up); btn.addEventListener('pointercancel',up);
+    });
+    $('fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
+
+    async function enableShake() {
+      try {
+        if (!('DeviceMotionEvent' in window)) throw new Error('Bu tarayıcı hareket sensörünü desteklemiyor. Ateş düğmesini kullanabilirsin.');
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+          const permission = await DeviceMotionEvent.requestPermission();
+          if (permission !== 'granted') throw new Error('Hareket sensörü izni verilmedi.');
+        }
+        window.addEventListener('devicemotion', onMotion, true);
+        shakeEnabled=true; $('shakeBtn').textContent='Telefon sallama: açık';
+        gameStatus.textContent='Sallama ile ateş aktif. Telefonu kısa ve kontrollü biçimde hareket ettir.';
+      } catch(err) { gameStatus.textContent=err.message; }
+    }
+    function onMotion(e) {
+      if (!shakeEnabled) return;
+      const a=e.acceleration;
+      const g=e.accelerationIncludingGravity;
+      let magnitude=0, threshold=12;
+      if (a && a.x!==null && a.y!==null && a.z!==null) {
+        magnitude=Math.hypot(a.x||0,a.y||0,a.z||0);
+      } else if (g) {
+        magnitude=Math.hypot(g.x||0,g.y||0,g.z||0);
+        threshold=22;
+      }
+      const now=Date.now();
+      if(magnitude>threshold && now-lastShake>420) { lastShake=now; shoot(); }
+    }
+    $('shakeBtn').addEventListener('click',enableShake);
+    $('createBtn').addEventListener('click',createRoom);
+    $('joinBtn').addEventListener('click',joinRoomFromInput);
+    $('leaveBtn').addEventListener('click',leaveRoom);
+    $('copyCodeBtn').addEventListener('click',async()=>{
+      try { await navigator.clipboard.writeText(roomCode || ''); $('copyCodeBtn').textContent='Kopyalandı ✓'; }
+      catch { $('copyCodeBtn').textContent='Kodu seçip kopyala'; }
+      setTimeout(()=>$('copyCodeBtn').textContent='Kopyala',1400);
+    });
+    $('joinCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
+    window.addEventListener('beforeunload',()=>{
+      if(playersRef && uid) playersRef.child(uid).onDisconnect().remove();
+    });
+  </script>
+</body>
+</html>
